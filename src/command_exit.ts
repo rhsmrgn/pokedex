@@ -1,6 +1,7 @@
-import type { CLICommand } from './commands.js';
+import { State } from "./state";
 
-export function commandExit(commands: Record<string, CLICommand>) {
+export function commandExit(state: State) {
     console.log("Closing the Pokedex... Goodbye!");
+    state.UI.close();
     process.exit(0);
 }

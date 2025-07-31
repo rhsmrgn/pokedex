@@ -1,26 +1,27 @@
-import * as readline from 'node:readline/promises';
-import { stdin as input, stdout as output } from 'node:process';
-import { getCommands } from './commands.js';
-const CMDREG = getCommands();
+//import { stdin as input, stdout as output } from 'node:process';
+import { initState } from "./state.js";
 export function cleanInput(input) {
     return input.toLowerCase().split(/\s+/).filter(Boolean);
 }
 export function startREPL() {
-    const ui = readline.createInterface({
-        input,
-        output,
-        prompt: "Pokedex > ",
-    });
-    ui.prompt();
-    ui.on("line", (input) => {
+    const state = initState();
+    state.UI.prompt();
+    state.UI.on("line", async (input) => {
         const clInput = cleanInput(input);
         if (clInput.length < 1) {
-            ui.prompt();
+            state.UI.prompt();
             return;
         }
         else {
-            CMDREG[clInput[0]].callback(CMDREG);
-            ui.prompt();
+            if (!state.commands[clInput[0]])
+                state.UI.write(`Unknown command: "${clInput[0]}". Type "help" for a list of commands.`);
+            try {
+                state.commands[clInput[0]].callback(state);
+            }
+            catch (e) {
+                console.log(e);
+            }
+            state.UI.prompt();
             return;
         }
     });
