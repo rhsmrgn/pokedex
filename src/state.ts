@@ -1,12 +1,15 @@
 import { commandExit } from './command_exit.js';
 import { commandHelp } from './command_help.js';
+import { commandMap } from './command_map.js';
+import { commandMapb } from './command_mapb.js'
+import { PokeAPI } from './pokeapi.js';
 import { stdin as input, stdout as output } from 'node:process';
 import { createInterface, type Interface } from 'readline';
 
 export type CLICommand = {
     name: string;
     description: string;
-    callback: (state: State) => void;
+    callback: (state: State) => Promise<void>;
 };
 
 export function getCommands(): Record<string, CLICommand> {
@@ -21,12 +24,23 @@ export function getCommands(): Record<string, CLICommand> {
         description: "Prints help information",
         callback: commandHelp,
     },
+    map: {
+        name: "map",
+        description: "Generates a list of the next 20 map locations",
+        callback: commandMap,
+    },
+    mapb: {
+        name: "mapb",
+        description: "Generates a list of the previous 20 map locations",
+        callback: commandMapb,
+    }
   };
 }
 
 export type State = {
     UI: Interface,
     commands: Record<string, CLICommand>,
+    pokeAPI: PokeAPI,
 }
 
 export function initState() {
@@ -36,6 +50,7 @@ export function initState() {
             output,
             prompt: "Pokedex > ",
         }),
-        commands: getCommands()
+        commands: getCommands(),
+        pokeAPI: new PokeAPI(),
     }
 }
