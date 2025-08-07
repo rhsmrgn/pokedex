@@ -1,15 +1,23 @@
 import { URL } from "url";
+import { Cache } from "./pokecache";
 
 export class PokeAPI {
   private static readonly baseURL = "https://pokeapi.co/api/v2";
   private static _next?: URL;
   private static _previous?: URL;
+  #cache: Cache;
 
-  constructor() {}
+  constructor() {
+    this.#cache = new Cache(60000); //minute cache
+  }
 
   async fetchLocations(pageURL?: string | URL): Promise<ShallowLocations> {
     if (!pageURL) pageURL = `${PokeAPI.baseURL}/location-area`;
     const locationURL = new URL(pageURL);
+    
+    const cached = this.#cache.get<ShallowLocations>(locationURL.toString());
+    if (cached) return cached;
+
     // response.body is going to be some form of {count, next, previous, results[{location, locationurl}]}
     const response = await fetch(locationURL);
     // so use response.json() instead to convert it into something that makes sense
@@ -21,6 +29,8 @@ export class PokeAPI {
     else {
         throw Error("Location Area form not found");
     }
+    // cache results
+    this.#cache.add(locationURL.toString(), responseForm.results);
     if (responseForm.results) return responseForm.results;
     else throw Error("Results not found");
   }
