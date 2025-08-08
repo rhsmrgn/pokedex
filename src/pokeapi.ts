@@ -47,8 +47,20 @@ export class PokeAPI {
     if (!responseForm) throw Error("Location not found");
 
     // cache results
-    this.#cache.add(locationURL.toString(), responseForm)
+    this.#cache.add(locationURL.toString(), responseForm);
     return responseForm;
+  }
+
+  async fetchPokemon(pokemonName: string): Promise<Pokemon> {
+    const pokemonURL = new URL(`${PokeAPI.baseURL}/pokemon/${pokemonName}`);
+    const response = await fetch(pokemonURL);
+    if (!response.ok) throw SyntaxError(`Pokemon not found`);
+    const pokemonForm: Pokemon = await response.json();
+    if (!pokemonForm) throw Error("Pokemon not found");
+
+    // cache results?
+    //this.#cache.add(pokemonURL.toString(), pokemonForm);
+    return pokemonForm;
   }
 
   get next() {
@@ -59,6 +71,12 @@ export class PokeAPI {
     return PokeAPI._previous;
   }
 }
+
+export type Pokemon = {
+  id: number
+  name: string
+  base_experience: number
+};
 
 export type LocationAreaForm = {
     count: number;
@@ -78,43 +96,16 @@ export type Location = {
   id: number
   name: string
   game_index: number
-  encounter_method_rates: EncounterMethodRate[]
   location: GenericResource
-  names: Name[]
   pokemon_encounters: PokemonEncounter[]
 };
 
-export interface Name {
-  name: string
-  language: Language
-};
-
-export interface Language extends GenericResource {};
-
-export interface Index {
-  game_index: number
-  generation: Generation
-};
-
-export interface Generation extends GenericResource {};
-
-export interface EncounterMethodRate {
-  encounter_method: EncounterMethod
-  version_details: VersionDetail[]
-};
-
-export interface EncounterMethod extends GenericResource {};
-
 export interface VersionDetail {
   rate: number
-  version: Version
+  version: GenericResource
 };
-
-export interface Version extends GenericResource {};
 
 export interface PokemonEncounter {
-  pokemon: Pokemon
+  pokemon: GenericResource
   version_details: VersionDetail[]
 };
-
-export interface Pokemon extends GenericResource {};
