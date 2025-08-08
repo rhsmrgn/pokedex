@@ -9,7 +9,7 @@ export class Cache {
     #interval: number;
 
     constructor(interval: number) {
-        this.#interval =  interval;
+        this.#interval = interval;
 
         this.#startReapLoop();
     }
@@ -20,7 +20,7 @@ export class Cache {
     }
 
     get<T> (key: string) {
-        if (this.#cache.has(key)) return this.#cache.get(key) as T;
+        if (this.#cache.has(key)) return this.#cache.get(key);
         return undefined;
     }
 
@@ -34,7 +34,9 @@ export class Cache {
     }
 
     #startReapLoop() {
-        this.#reapIntervalID = setInterval(this.#reap, this.#interval);
+        //`this` in setInterval is the global context so we need to resolve that
+        const interval = this.#interval;
+        this.#reapIntervalID = setInterval(() => this.#reap(), interval);
     }
 
     stopReapLoop() {

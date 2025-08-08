@@ -8,7 +8,7 @@ export class PokeAPI {
   #cache: Cache;
 
   constructor() {
-    this.#cache = new Cache(60000); //minute cache
+    this.#cache = new Cache(60000); //1 minute cache
   }
 
   async fetchLocations(pageURL?: string | URL): Promise<ShallowLocations> {
@@ -16,7 +16,7 @@ export class PokeAPI {
     const locationURL = new URL(pageURL);
     
     const cached = this.#cache.get<ShallowLocations>(locationURL.toString());
-    if (cached) return cached;
+    if (cached) return cached.val;
 
     // response.body is going to be some form of {count, next, previous, results[{location, locationurl}]}
     const response = await fetch(locationURL);

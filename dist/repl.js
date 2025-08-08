@@ -6,23 +6,23 @@ export function cleanInput(input) {
 export function startREPL() {
     const state = initState();
     state.UI.prompt();
-    state.UI.on("line", async (input) => {
-        const clInput = cleanInput(input);
-        if (clInput.length < 1) {
-            state.UI.prompt();
-            return;
-        }
-        else {
-            if (!state.commands[clInput[0]])
-                state.UI.write(`Unknown command: "${clInput[0]}". Type "help" for a list of commands.`);
-            try {
-                state.commands[clInput[0]].callback(state);
+    try {
+        state.UI.on("line", async (input) => {
+            const clInput = cleanInput(input);
+            if (clInput.length < 1) {
+                state.UI.prompt();
+                return;
             }
-            catch (e) {
-                console.log(e);
+            else {
+                if (!state.commands[clInput[0]])
+                    state.UI.write(`Unknown command: "${clInput[0]}". Type "help" for a list of commands.`);
+                await state.commands[clInput[0]].callback(state);
+                state.UI.prompt();
+                return;
             }
-            state.UI.prompt();
-            return;
-        }
-    });
+        });
+    }
+    catch (e) {
+        console.log(e);
+    }
 }
