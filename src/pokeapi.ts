@@ -1,5 +1,5 @@
 import { URL } from "url";
-import { Cache } from "./pokecache";
+import { Cache } from "./pokecache.js";
 
 export class PokeAPI {
   private static readonly baseURL = "https://pokeapi.co/api/v2";
@@ -36,9 +36,19 @@ export class PokeAPI {
   }
 
   async fetchLocation(locationName: string): Promise<Location> {
-    const locationURL = new URL(`${PokeAPI.baseURL}/location/${locationName}`);
+    const locationURL = new URL(`${PokeAPI.baseURL}/location-area/${locationName}`);
+    const cached = this.#cache.get<Location>(locationURL.toString());
+    if (cached) return cached.val;
+
     const response = await fetch(locationURL);
-    return JSON.parse(JSON.stringify(response.body));
+    //console.log(response)
+    if (!response.ok) throw SyntaxError(`Location not found`);
+    const responseForm: Location = await response.json(); 
+    if (!responseForm) throw Error("Location not found");
+
+    // cache results
+    this.#cache.add(locationURL.toString(), responseForm)
+    return responseForm;
   }
 
   get next() {
@@ -62,14 +72,14 @@ export type ShallowLocations = GenericResource[];
 export type GenericResource = {
     name: string;
     url: URL;
-}
+};
 
 export type Location = {
   id: number
   name: string
   game_index: number
   encounter_method_rates: EncounterMethodRate[]
-  location: ShallowLocations
+  location: GenericResource
   names: Name[]
   pokemon_encounters: PokemonEncounter[]
 };

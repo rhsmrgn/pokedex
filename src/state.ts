@@ -1,7 +1,8 @@
 import { commandExit } from './command_exit.js';
 import { commandHelp } from './command_help.js';
 import { commandMap } from './command_map.js';
-import { commandMapb } from './command_mapb.js'
+import { commandMapb } from './command_mapb.js';
+import { commandExplore } from './command_explore.js';
 import { PokeAPI } from './pokeapi.js';
 import { stdin as input, stdout as output } from 'node:process';
 import { createInterface, type Interface } from 'readline';
@@ -9,7 +10,7 @@ import { createInterface, type Interface } from 'readline';
 export type CLICommand = {
     name: string;
     description: string;
-    callback: (state: State) => Promise<void>;
+    callback: (state: State, ...args: string[]) => Promise<void>;
 };
 
 export function getCommands(): Record<string, CLICommand> {
@@ -33,6 +34,11 @@ export function getCommands(): Record<string, CLICommand> {
         name: "mapb",
         description: "Generates a list of the previous 20 map locations",
         callback: commandMapb,
+    },
+    explore: {
+        name: "explore",
+        description: "Generates the pokemon found in a given area",
+        callback: commandExplore,
     }
   };
 }

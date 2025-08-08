@@ -1,5 +1,5 @@
 import { State } from "./state";
-import { GenericResource, ShallowLocations } from "./pokeapi";
+import { ShallowLocations } from "./pokeapi";
 
 export async function commandMap(state: State) {
     let locationList : ShallowLocations;

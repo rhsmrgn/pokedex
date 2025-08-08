@@ -1,4 +1,4 @@
-import { ShallowLocations, GenericResource } from "./pokeapi";
+import { ShallowLocations } from "./pokeapi";
 import { State } from "./state";
 
 export async function commandMapb(state: State) {

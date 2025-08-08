@@ -8,7 +8,7 @@ export function cleanInput(input: string): string[] {
 export function startREPL() {
     const state: State = initState();
     state.UI.prompt();
-    try { state.UI.on("line", 
+    state.UI.on("line", 
         async (input) => {
             const clInput = cleanInput(input);
             if (clInput.length < 1) {
@@ -17,12 +17,15 @@ export function startREPL() {
             }
             else {
                 if (!state.commands[clInput[0]]) state.UI.write(`Unknown command: "${clInput[0]}". Type "help" for a list of commands.`);
-                await state.commands[clInput[0]].callback(state);
+                try {
+                    await state.commands[clInput[0]].callback(state, ...clInput)
+                } catch (e) {
+                    if (e instanceof SyntaxError) console.log(`Invalid input found`);
+                    else console.log(e);
+                }
                 state.UI.prompt();
                 return;
             }
         }
-    );} catch (e) {
-        console.log(e);
-    }
+    );
 }
