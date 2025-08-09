@@ -73,10 +73,25 @@ export class PokeAPI {
 }
 
 export type Pokemon = {
-  id: number
-  name: string
-  base_experience: number
+  id: number;
+  name: string;
+  base_experience: number;
+  height: number;
+  weight: number;
+  stats: Stat[];
+  types: Type[];
 };
+
+export interface Stat {
+  base_stat: number;
+  effort: number;
+  stat: GenericResource;
+}
+
+export interface Type {
+  slot: number;
+  type: GenericResource
+}
 
 export type LocationAreaForm = {
     count: number;

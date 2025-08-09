@@ -7,6 +7,7 @@ import { PokeAPI, Pokemon } from './pokeapi.js';
 import { stdin as input, stdout as output } from 'node:process';
 import { createInterface, type Interface } from 'readline';
 import { commandCatch } from './command_catch.js';
+import { commandInspect } from './command_inspect.js';
 
 export type CLICommand = {
     name: string;
@@ -45,7 +46,12 @@ export function getCommands(): Record<string, CLICommand> {
         name: "catch",
         description: "Random chance to catch a pokemon based on its base experience and adds it to your PokeDex on success",
         callback: commandCatch,
-    }
+    },
+    inspect: {
+        name: "inspect",
+        description: "Inspects the stats of any caught pokemon and will notify the user if the specified pokemon has not been caught",
+        callback: commandInspect,
+    },
   };
 }
 
