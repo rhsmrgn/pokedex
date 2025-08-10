@@ -8,6 +8,7 @@ import { stdin as input, stdout as output } from 'node:process';
 import { createInterface, type Interface } from 'readline';
 import { commandCatch } from './command_catch.js';
 import { commandInspect } from './command_inspect.js';
+import { commandPokedex } from './command_pokedex.js';
 
 export type CLICommand = {
     name: string;
@@ -52,6 +53,11 @@ export function getCommands(): Record<string, CLICommand> {
         description: "Inspects the stats of any caught pokemon and will notify the user if the specified pokemon has not been caught",
         callback: commandInspect,
     },
+    pokedex: {
+        name: "pokedex",
+        description: "Returns a list of all pokemon caught",
+        callback: commandPokedex,
+    }
   };
 }
 
